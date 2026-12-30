@@ -80,7 +80,10 @@ if(stickyNav){
   function updateNav(){
     // Ignore elastic overscroll and changes in the visual viewport.
     const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
-    if(y<=0 || stickyNav.matches(':focus-within') || navSearch?.classList.contains('open') || (menu && !menu.hidden)){
+    // A tap can leave focus on a first-row button after its panel closes.
+    // Keep keyboard focus and the second-row links visible when scrolling.
+    const keepFocus=stickyNav.querySelector(':focus-visible, .navlinks:focus-within');
+    if(y<=0 || keepFocus || navSearch?.classList.contains('open') || (menu && !menu.hidden)){
       showNav();
       return;
     }
@@ -116,7 +119,29 @@ if(stickyNav){
   stickyNav.addEventListener('click',showNav);
 
 }
-const sections=new Map();document.querySelectorAll('.toc a').forEach(a=>{let h;try{h=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch(e){}if(h){if(!sections.has(h))sections.set(h,[]);sections.get(h).push(a)}});const entries=[...sections].map(([h,links])=>({h,links})),article=document.getElementById('post-content'),progress=document.querySelector('.reading-progress'),bar=progress?.querySelector('progress'),percent=progress?.querySelector('span'),topbar=document.querySelector('.topbar');let pending=false;function track(){pending=false;const offset=(topbar?.getBoundingClientRect().bottom || 0)+16;let active=entries[0];for(const entry of entries)if(entry.h.getBoundingClientRect().top<=offset+1)active=entry;let value;if(article && bar){const rect=article.getBoundingClientRect(),distance=rect.height-Math.max(0,innerHeight-offset);value=distance>0?Math.max(0,Math.min(100,Math.round((offset-rect.top)/distance*100))):(rect.bottom<=innerHeight?100:0)}if(article && root.style.getPropertyValue('--reading-offset')!==offset+'px')root.style.setProperty('--reading-offset',offset+'px');for(const entry of entries)for(const link of entry.links){if(entry===active){if(link.getAttribute('aria-current')!=='location')link.setAttribute('aria-current','location')}else if(link.hasAttribute('aria-current'))link.removeAttribute('aria-current')}if(value!==undefined){if(bar.value!==value)bar.value=value;const text=value+'%';if(percent.textContent!==text)percent.textContent=text;if(progress.hidden)progress.hidden=false}}function scheduleTrack(){if(!pending){pending=true;requestAnimationFrame(track)}}if(entries.length || bar){topbar?.addEventListener('transitionend',event=>{if(event.target===topbar)scheduleTrack()});track();addEventListener('scroll',scheduleTrack,{passive:true});addEventListener('resize',scheduleTrack);addEventListener('load',scheduleTrack);if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleTrack);if(article){observer.observe(article);observer.observe(article.parentElement)}if(topbar)observer.observe(topbar,{box:'border-box'})}}
+const sections=new Map();document.querySelectorAll('.toc a').forEach(a=>{let h;try{h=document.getElementById(decodeURIComponent(a.hash.slice(1)))}catch(e){}if(h){if(!sections.has(h))sections.set(h,[]);sections.get(h).push(a)}});const entries=[...sections].map(([h,links])=>({h,links})),article=document.getElementById('post-content'),progress=document.querySelector('.reading-progress'),bar=progress?.querySelector('progress'),percent=progress?.querySelector('span'),topbar=document.querySelector('.topbar');let pending=false;
+
+function track(){
+  pending=false;
+  const offset=(topbar?.getBoundingClientRect().bottom || 0)+16;
+  let active=entries[0];
+  for(const entry of entries){
+    const top=entry.h.getBoundingClientRect().top;
+    // Mobile TOC jumps reserve the full header height before the navigation collapses.
+    const jumped=entry.h===document.activeElement && topbar?.classList.contains('is-collapsed') &&
+      entry.links.some(link=>link.hash===location.hash);
+    if(top<=(jumped ? topbar.offsetHeight+16 : offset)+1)active=entry;
+  }
+  if(entries.length && scrollY>0){
+    const maxScroll=root.scrollHeight-innerHeight;
+    if(maxScroll>0 && maxScroll-scrollY<=1){
+      // scrollHeight rounds to CSS pixels. Use the fractional edge to distinguish the last device pixel.
+      const rect=root.getBoundingClientRect();
+      const bottom=root.scrollHeight-rect.height>0.5 ? root.scrollHeight-scrollY : rect.bottom;
+      if(bottom-innerHeight<=0.5/devicePixelRatio+0.01)active=entries[entries.length-1];
+    }
+  }
+  let value;if(article && bar){const rect=article.getBoundingClientRect(),distance=rect.height-Math.max(0,innerHeight-offset);value=distance>0?Math.max(0,Math.min(100,Math.round((offset-rect.top)/distance*100))):(rect.bottom<=innerHeight?100:0)}if(article && root.style.getPropertyValue('--reading-offset')!==offset+'px')root.style.setProperty('--reading-offset',offset+'px');for(const entry of entries)for(const link of entry.links){if(entry===active){if(link.getAttribute('aria-current')!=='location')link.setAttribute('aria-current','location')}else if(link.hasAttribute('aria-current'))link.removeAttribute('aria-current')}if(value!==undefined){if(bar.value!==value)bar.value=value;const text=value+'%';if(percent.textContent!==text)percent.textContent=text;if(progress.hidden)progress.hidden=false}}function scheduleTrack(){if(!pending){pending=true;requestAnimationFrame(track)}}if(entries.length || bar){topbar?.addEventListener('transitionend',event=>{if(event.target===topbar)scheduleTrack()});track();addEventListener('scroll',scheduleTrack,{passive:true});addEventListener('resize',scheduleTrack);addEventListener('load',scheduleTrack);if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(scheduleTrack);if(article){observer.observe(article);observer.observe(article.parentElement)}if(topbar)observer.observe(topbar,{box:'border-box'})}}
 document.querySelectorAll('.about-content h4').forEach(heading=>{const detail=heading.nextElementSibling;if(detail?.tagName==='P' && detail.querySelector('a')){const row=document.createElement('div');row.className='contact-line';heading.before(row);row.append(heading,detail)}});
 const form=document.querySelector('.search-form');if(form){
   const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter():null;
