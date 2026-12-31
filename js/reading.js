@@ -15,8 +15,9 @@
     if(location.hash!==link.hash)history.replaceState({...history.state,miloTocScroll:scrollY},'');
     mobileTOC.open=false;
     heading.setAttribute('tabindex','-1');
+    // 目录收起和标题定位一次完成，避免平滑滚动触发顶栏折叠。
+    heading.scrollIntoView({block:'start',behavior:'instant'});
     heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
     // 保留正常锚点 URL 和浏览器返回行为。
     if(location.hash!==link.hash)history.pushState(null,'',link.hash);
   });

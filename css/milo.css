@@ -169,6 +169,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--weight-headi
 @media(hover:hover) and (pointer:fine){.stats>a:hover>*{color:var(--accent)}}
 @media(prefers-reduced-motion:no-preference){.stats>a>*{transition:color .15s ease}}
 .word-total{cursor:default}
+main#main{scroll-margin-top:calc(var(--milo-nav-height,114px) + 16px)}
 .mobile-identity{display:none}
 @media(max-width:800px){
   .tools{--tool-size:44px;gap:0}
@@ -191,7 +192,10 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--weight-headi
   .entry h2 a{display:block;position:relative}
   .entry h2 a::before{content:'';position:absolute;inset:-3px 0 -10px}
   .footer a{display:inline-flex;align-items:center;min-height:44px;margin-block:-12px}
-  .topbar.is-collapsed{--nav-shift:calc(var(--milo-nav-height) - 59px);transform:translateY(calc(-1 * var(--nav-shift)))}
+  /* 顶栏和进度条共享位移及过渡，滚动停止后仍保持对齐。 */
+  .reading-progress{top:var(--milo-nav-height,114px)}
+  .topbar.is-collapsed,
+  .topbar.is-collapsed ~ .reading .reading-progress{--nav-shift:calc(var(--milo-nav-height) - 59px);transform:translateY(calc(-1 * var(--nav-shift)))}
   .topbar.is-collapsed :is(.brand,.tools){transform:translateY(var(--nav-shift))}
   .topbar.is-collapsed .navlinks{visibility:hidden}
   .prose :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:calc(var(--milo-nav-height,114px) + 16px)}
@@ -201,13 +205,12 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--weight-headi
   .nav-search input{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:800px){
-  .topbar,.topbar :is(.brand,.tools){transition:transform .18s ease}
+  .topbar,.topbar :is(.brand,.tools),.reading-progress{transition:transform .18s ease}
   .navlinks{transition:opacity .15s ease,visibility 0s linear}
   .topbar.is-collapsed .navlinks{opacity:0;pointer-events:none;transition-delay:0s,.15s}
 }
 @media (width < 1024px) {
-  .columns.has-mobile-identity{row-gap:20px}
-  .mobile-identity{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;min-width:0;color:var(--ink)}
+  .mobile-identity{margin-bottom:20px;display:flex;align-items:center;gap:10px;min-height:44px;min-width:0;color:var(--ink)}
   .mobile-identity img{width:36px;height:36px;object-fit:cover;border-radius:50%;flex-shrink:0}
   .identity-copy{display:flex;flex-direction:column;min-width:0}
   .identity-name{font-size:14px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
