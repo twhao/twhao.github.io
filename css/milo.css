@@ -160,6 +160,8 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:var(--weight-headi
 .nav-search>svg{width:16px;height:16px;flex:0 0 16px;stroke-width:1.6}
 .nav-search input{padding:0;font-size:13px;line-height:1.5;text-align:left}
 .tools .icon-button{background:var(--panel)}
+.avatar-sources{display:block;flex:none}
+.avatar-sources img{display:block}
 .profile-heading img{width:56px;height:56px;flex-shrink:0}
 .profile-copy{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
 .profile-heading strong{font-size:16px;line-height:1.5}

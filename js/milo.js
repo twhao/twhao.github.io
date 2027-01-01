@@ -189,8 +189,11 @@ if(stickyNav){
   const mobile=matchMedia('(max-width:800px)');
   let lastY=0,travel=0;
   function showNav(){
+    resetNav(mobile.matches?Math.max(0,scrollY):0);
+  }
+  function resetNav(y){
+    lastY=y;
     stickyNav.classList.remove('is-collapsed');
-    lastY=Math.max(0,scrollY);
     travel=0;
   }
   function updateNav(){
@@ -200,7 +203,7 @@ if(stickyNav){
     // Keep keyboard focus and the second-row links visible when scrolling.
     const keepFocus=stickyNav.querySelector(':focus-visible, .navlinks:focus-within');
     if(y<=0 || keepFocus || navSearch?.classList.contains('open') || (menu && !menu.hidden)){
-      showNav();
+      resetNav(y);
       return;
     }
     const delta=y-lastY;
@@ -208,18 +211,18 @@ if(stickyNav){
     if(!delta)return;
     if(Math.sign(delta)!==Math.sign(travel))travel=0;
     travel+=delta;
-    if(travel<=-18)showNav();
+    if(travel<=-18)resetNav(y);
     else if(y>stickyNav.offsetHeight && travel>=32)stickyNav.classList.add('is-collapsed');
   }
-  function syncMobileNav(){
-    showNav();
+  function syncMobileNav(event){
+    if(event)showNav();
     if(mobile.matches)addEventListener('scroll',updateNav,{passive:true});
     else removeEventListener('scroll',updateNav);
   }
   syncMobileNav();
   if(mobile.addEventListener)mobile.addEventListener('change',syncMobileNav);
   else mobile.addListener?.(syncMobileNav);
-  addEventListener('pageshow',showNav);
+  addEventListener('pageshow',event=>{if(event.persisted || location.hash)showNav()});
   function syncStickyOffset(){
     const height=stickyNav.offsetHeight+'px';
     const previous=root.style.getPropertyValue('--milo-nav-height');
@@ -234,11 +237,15 @@ if(stickyNav){
       Math.abs(target.getBoundingClientRect().top-parseFloat(previous)-16)<=1;
     root.style.setProperty('--milo-nav-height',height);
     if(aligned)target.scrollIntoView({block:'start',behavior:'instant'});
-    showNav();
+    if(previous)showNav();
   }
-  syncStickyOffset();
+  // 原生锚点跳转前必须确定顶栏高度。普通首页等首次布局完成后再测量。
+  if(location.hash)syncStickyOffset();
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncStickyOffset).observe(stickyNav,{box:'border-box'});
-  else if(mobile.matches || document.querySelector('.sidebar-sticky.is-sticky,.toc-sidebar'))addEventListener('resize',syncStickyOffset);
+  else {
+    if(!location.hash)syncStickyOffset();
+    if(mobile.matches || document.querySelector('.sidebar-sticky.is-sticky,.toc-sidebar'))addEventListener('resize',syncStickyOffset);
+  }
   stickyNav.addEventListener('focusin',showNav);
   // 目录跳转后从新位置重新累计手动滚动距离。
   document.getElementById('post-content')?.addEventListener('focusin',event=>{
