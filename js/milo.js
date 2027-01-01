@@ -202,7 +202,13 @@ if(stickyNav){
     // A tap can leave focus on a first-row button after its panel closes.
     // Keep keyboard focus and the second-row links visible when scrolling.
     const keepFocus=stickyNav.querySelector(':focus-visible, .navlinks:focus-within');
-    if(y<=0 || keepFocus || navSearch?.classList.contains('open') || (menu && !menu.hidden)){
+    // 面板打开时保持原有折叠状态，避免软键盘引起的滚动展开导航。
+    if(y>0 && (navSearch?.classList.contains('open') || (menu && !menu.hidden))){
+      lastY=y;
+      travel=0;
+      return;
+    }
+    if(y<=0 || keepFocus){
       resetNav(y);
       return;
     }
@@ -246,14 +252,17 @@ if(stickyNav){
     if(!location.hash)syncStickyOffset();
     if(mobile.matches || document.querySelector('.sidebar-sticky.is-sticky,.toc-sidebar'))addEventListener('resize',syncStickyOffset);
   }
-  stickyNav.addEventListener('focusin',showNav);
+  function revealNavOutsideTools(event){
+    if(!event.target.closest('.search-control, .appearance'))showNav();
+  }
+  stickyNav.addEventListener('focusin',revealNavOutsideTools);
   // 目录跳转后从新位置重新累计手动滚动距离。
   document.getElementById('post-content')?.addEventListener('focusin',event=>{
     if(mobile.matches && event.target.matches('h1,h2,h3,h4,h5,h6'))showNav();
   });
   // Reveal the links before Tab moves focus into the second row.
   document.addEventListener('keydown',event=>{if(event.key==='Tab')showNav()});
-  stickyNav.addEventListener('click',showNav);
+  stickyNav.addEventListener('click',revealNavOutsideTools);
 
 }
 const sections = new Map();

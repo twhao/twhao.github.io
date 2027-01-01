@@ -198,7 +198,8 @@ main#main{scroll-margin-top:calc(var(--milo-nav-height,114px) + 16px)}
   .reading-progress{top:var(--milo-nav-height,114px)}
   .topbar.is-collapsed,
   .topbar.is-collapsed ~ .reading .reading-progress{--nav-shift:calc(var(--milo-nav-height) - 59px);transform:translateY(calc(-1 * var(--nav-shift)))}
-  .topbar.is-collapsed :is(.brand,.tools){transform:translateY(var(--nav-shift))}
+  /* 只移动按钮，让绝对定位的搜索框始终以整个顶栏为参照。 */
+  .topbar.is-collapsed :is(.brand,.search-toggle,.appearance){transform:translateY(var(--nav-shift))}
   .topbar.is-collapsed .navlinks{visibility:hidden}
   .prose :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:calc(var(--milo-nav-height,114px) + 16px)}
   .tools .icon-button,.tools .icon-button:hover,.tools .icon-button:focus-visible,.tools .icon-button:active{position:relative;isolation:isolate;background:transparent;border-color:transparent}
@@ -207,7 +208,7 @@ main#main{scroll-margin-top:calc(var(--milo-nav-height,114px) + 16px)}
   .nav-search input{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:800px){
-  .topbar,.topbar :is(.brand,.tools),.reading-progress{transition:transform .18s ease}
+  .topbar,.topbar :is(.brand,.search-toggle,.appearance),.reading-progress{transition:transform .18s ease}
   .navlinks{transition:opacity .15s ease,visibility 0s linear}
   .topbar.is-collapsed .navlinks{opacity:0;pointer-events:none;transition-delay:0s,.15s}
 }
