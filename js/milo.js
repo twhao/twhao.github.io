@@ -504,4 +504,34 @@ if(form){
   addEventListener('pageshow',event=>{if(event.persisted)restore()});
   restore();
 }
-const comments=document.querySelector('.load-comments');comments?.addEventListener('click',()=>{if(!/^[a-zA-Z0-9-]+$/.test(comments.dataset.shortname))return;comments.disabled=true;comments.textContent=messages.commentsLoading;const canonical=comments.dataset.url;window.disqus_config=function(){this.page.url=canonical;this.page.identifier=comments.dataset.identifier || canonical};const script=document.createElement('script');script.src='https://'+comments.dataset.shortname+'.disqus.com/embed.js';script.async=true;script.onerror=()=>{comments.disabled=false;comments.textContent=messages.commentsError};script.onload=()=>comments.remove();document.head.append(script)});})();
+const comments=document.querySelector('.load-comments');
+comments?.addEventListener('click',()=>{
+  if(!/^[a-zA-Z0-9-]+$/.test(comments.dataset.shortname))return;
+  const thread=document.getElementById('disqus_thread');
+  if(thread){
+    thread.tabIndex=-1;
+    thread.setAttribute('role','region');
+    thread.setAttribute('aria-label',comments.closest('.comments')?.querySelector('h2')?.textContent || comments.textContent);
+    thread.setAttribute('aria-busy','true');
+    if(document.activeElement===comments)thread.focus({preventScroll:true});
+  }
+  comments.disabled=true;
+  comments.textContent=messages.commentsLoading;
+  const canonical=comments.dataset.url;
+  window.disqus_config=function(){
+    this.page.url=canonical;
+    this.page.identifier=comments.dataset.identifier || canonical;
+  };
+  const script=document.createElement('script');
+  script.src='https://'+comments.dataset.shortname+'.disqus.com/embed.js';
+  script.async=true;
+  script.onerror=()=>{
+    comments.disabled=false;
+    comments.textContent=messages.commentsError;
+    thread?.removeAttribute('aria-busy');
+    if(thread && document.activeElement===thread)comments.focus({preventScroll:true});
+  };
+  script.onload=()=>{thread?.removeAttribute('aria-busy');comments.remove()};
+  document.head.append(script);
+});
+})();

@@ -44,6 +44,18 @@
     try{if(!document.execCommand?.('copy'))throw Error('Copy unavailable')}
     finally{field.remove();focused?.focus({preventScroll:true});if(selection){selection.removeAllRanges();ranges.forEach(range=>selection.addRange(range))}}
   }
+  function updateScrollFocus(block){
+    if(block.scrollWidth>block.clientWidth+1){
+      block.tabIndex=0;
+      block.setAttribute('aria-label',messages.codeScroll);
+    }else{
+      block.removeAttribute('tabindex');
+      block.removeAttribute('aria-label');
+    }
+  }
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+    for(const entry of entries)updateScrollFocus(entry.target);
+  }):null;
   article.querySelectorAll('figure.highlight,pre').forEach(block=>{
     if(block.tagName==='PRE' && block.closest('figure.highlight'))return;
     const wrapper=document.createElement('div'),toolbar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
@@ -51,8 +63,9 @@
     button.type='button';button.className='copy-code';button.textContent=messages.copy;
     status.className='copy-status';status.setAttribute('role','status');
     block.before(wrapper);wrapper.append(toolbar,block);toolbar.append(status,button);
-    const scroll=block;
-    scroll.tabIndex=0;scroll.setAttribute('aria-label',messages.codeScroll);
+    block.querySelector('.gutter')?.setAttribute('aria-hidden','true');
+    if(resize)resize.observe(block);
+    else updateScrollFocus(block);
     let timer,copying=false;
     button.addEventListener('click',async()=>{
       if(copying)return;
