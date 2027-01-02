@@ -1,5 +1,12 @@
 'use strict';
 (function(){
+// 完整样式可能早于 defer 脚本到达，也可能仍在下载。
+const stylesheet=document.head.querySelector('link[data-milo-css]');
+if(stylesheet){
+  const activate=()=>{stylesheet.media='all'};
+  if(stylesheet.sheet)activate();
+  else stylesheet.addEventListener('load',activate,{once:true});
+}
 const messages = JSON.parse(document.body.dataset.miloMessages || '{}');
 const root = document.documentElement,
   system = window.matchMedia?.('(prefers-color-scheme:dark)') || { matches: false };
